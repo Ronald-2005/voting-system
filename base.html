@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoteFlow — Online Voting System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --ink: #0d0d0f;
+            --paper: #f7f5f0;
+            --cream: #ede9e0;
+            --gold: #c9a84c;
+            --gold-light: #e8c97a;
+            --teal: #1a6b5a;
+            --teal-light: #2a9070;
+            --muted: #7a7670;
+            --border: rgba(13,13,15,0.1);
+            --shadow: 0 4px 32px rgba(13,13,15,0.1);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 80% 20%, rgba(201,168,76,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 10% 80%, rgba(26,107,90,0.06) 0%, transparent 60%);
+        }
+
+        /* ─── NAVBAR ─── */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(247,245,240,0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2.5rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideDown 0.5s ease both;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to   { transform: translateY(0);     opacity: 1; }
+        }
+
+        .navbar__brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+        }
+
+        .navbar__brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--teal), var(--gold));
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            box-shadow: 0 2px 12px rgba(26,107,90,0.3);
+        }
+
+        .navbar__brand-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+        }
+
+        .navbar__brand-text span {
+            color: var(--teal);
+        }
+
+        .navbar__nav {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .navbar__greeting {
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-weight: 300;
+            margin-right: 0.75rem;
+            font-style: italic;
+        }
+
+        .navbar__greeting strong {
+            color: var(--ink);
+            font-style: normal;
+            font-weight: 500;
+        }
+
+        .nav-link {
+            font-size: 0.83rem;
+            font-weight: 500;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            transition: all 0.2s ease;
+            letter-spacing: 0.02em;
+        }
+
+        .nav-link:hover {
+            color: var(--ink);
+            background: var(--cream);
+        }
+
+        .nav-link--primary {
+            color: white;
+            background: linear-gradient(135deg, var(--teal), var(--teal-light));
+            box-shadow: 0 2px 12px rgba(26,107,90,0.25);
+        }
+
+        .nav-link--primary:hover {
+            color: white;
+            background: linear-gradient(135deg, var(--teal-light), var(--teal));
+            box-shadow: 0 4px 18px rgba(26,107,90,0.35);
+            transform: translateY(-1px);
+        }
+
+        .nav-link--outline {
+            border: 1px solid var(--border);
+            color: var(--ink);
+        }
+
+        .nav-link--outline:hover {
+            border-color: var(--teal);
+            color: var(--teal);
+            background: transparent;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 18px;
+            background: var(--border);
+            margin: 0 0.25rem;
+        }
+
+        /* ─── HERO STRIP ─── */
+        .hero-strip {
+            background: linear-gradient(135deg, var(--teal) 0%, #12574a 100%);
+            color: white;
+            padding: 3.5rem 2.5rem;
+            position: relative;
+            overflow: hidden;
+            animation: fadeUp 0.6s 0.2s ease both;
+        }
+
+        .hero-strip::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            background: rgba(201,168,76,0.15);
+        }
+
+        .hero-strip::after {
+            content: '';
+            position: absolute;
+            bottom: -40px; left: 10%;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+        }
+
+        .hero-strip__label {
+            font-size: 0.7rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.55);
+            margin-bottom: 0.6rem;
+        }
+
+        .hero-strip__title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            position: relative;
+        }
+
+        .hero-strip__title em {
+            font-style: italic;
+            color: var(--gold-light);
+        }
+
+        /* ─── MAIN CONTENT ─── */
+        .page-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 3rem 2.5rem;
+            animation: fadeUp 0.6s 0.35s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { transform: translateY(24px); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+
+        /* ─── CARD STYLE (for child templates to use) ─── */
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 48px rgba(13,13,15,0.14);
+        }
+
+        .card__label {
+            font-size: 0.7rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--teal);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .card__title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.75rem;
+        }
+
+        .card__body {
+            font-size: 0.9rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* ─── BUTTON ─── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.7rem 1.5rem;
+            border-radius: 999px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--teal), var(--teal-light));
+            color: white;
+            box-shadow: 0 4px 16px rgba(26,107,90,0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 24px rgba(26,107,90,0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--ink);
+            box-shadow: 0 4px 16px rgba(201,168,76,0.3);
+        }
+
+        .btn-gold:hover {
+            box-shadow: 0 8px 24px rgba(201,168,76,0.4);
+            transform: translateY(-2px);
+        }
+
+        /* ─── FOOTER ─── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .footer__brand {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--ink);
+        }
+
+        /* ─── ALERTS / MESSAGES ─── */
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .alert-success {
+            background: #eaf7f2;
+            color: #155c42;
+            border: 1px solid #b0e4ce;
+        }
+
+        .alert-error {
+            background: #fef0f0;
+            color: #7b2020;
+            border: 1px solid #f5b8b8;
+        }
+
+        .alert-info {
+            background: #eef4ff;
+            color: #1e3a7b;
+            border: 1px solid #b8d0f5;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 640px) {
+            .navbar {
+                padding: 0 1.25rem;
+            }
+            .navbar__brand-text { font-size: 1.05rem; }
+            .hero-strip { padding: 2.5rem 1.25rem; }
+            .page-content { padding: 2rem 1.25rem; }
+            .footer { flex-direction: column; gap: 0.75rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── NAVBAR ── -->
+    <nav class="navbar">
+        <a href="/" class="navbar__brand">
+            <div class="navbar__brand-icon">🗳️</div>
+            <span class="navbar__brand-text">Vote<span>Flow</span></span>
+        </a>
+
+        <div class="navbar__nav">
+            {% if user.is_authenticated %}
+                <span class="navbar__greeting">Welcome back, <strong>{{ user.username }}</strong></span>
+                <a href="/polls/" class="nav-link nav-link--outline">Polls</a>
+                <div class="nav-divider"></div>
+                <a href="{% url 'logout' %}" class="nav-link">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="nav-link">Login</a>
+                <a href="{% url 'register' %}" class="nav-link nav-link--primary">Get Started</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- ── HERO STRIP (shown only on homepage, child templates can override) ── -->
+    {% block hero %}
+    <div class="hero-strip">
+        <p class="hero-strip__label">Democratic &amp; Transparent</p>
+        <h1 class="hero-strip__title">Your Voice,<br><em>Your Vote.</em></h1>
+    </div>
+    {% endblock %}
+
+    <!-- ── PAGE CONTENT ── -->
+    <main class="page-content">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- ── FOOTER ── -->
+    <footer class="footer">
+        <span class="footer__brand">VoteFlow</span>
+        <span>© 2025 · Secure &amp; Transparent Online Voting</span>
+    </footer>
+
+</body>
+</html>
